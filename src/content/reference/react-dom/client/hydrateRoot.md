@@ -120,7 +120,7 @@ Calling `root.unmount` will unmount all the components in the root and "detach" 
 
 ### 서버에서 렌더링된 HTML을 Hydrate하기 {/*hydrating-server-rendered-html*/}
 
-[`react-dom/server`](/reference/react-dom/client/createRoot)로 앱의 HTML을 생성했다면, 클라이언트에서 *Hydrate* 해주어야 합니다.
+[`react-dom/server`](/reference/react-dom/server)로 앱의 HTML을 생성했다면, 클라이언트에서 *Hydrate* 해주어야 합니다.
 
 ```js [[1, 3, "document.getElementById('root')"], [2, 3, "<App />"]]
 import { hydrateRoot } from 'react-dom/client';
@@ -315,6 +315,10 @@ export default function App() {
 </Sandpack>
 
 이 방법은 처음엔 서버와 동일한 결과물을 렌더링하여 불일치 문제를 피하고, Hydration 후에 새로운 결과물이 동기적으로 렌더링됩니다.
+
+Use this approach when you want the client-rendered content to be different from the initial server-rendered HTML.
+
+If a component should render only in the browser, call [`use(browser())`](/reference/react/use#use-browser) instead of waiting for an Effect.
 
 <Pitfall>
 

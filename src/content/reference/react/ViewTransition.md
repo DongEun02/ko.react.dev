@@ -1,6 +1,5 @@
 ---
 title: <ViewTransition>
-version: canary
 ---
 
 <Canary>
@@ -82,18 +81,56 @@ React는 내부적으로 `startViewTransition`을 자체적으로 호출하므�
 * `default`**(선택사항)**: 문자열 또는 객체. 다른 일치하는 활성화 프로퍼티가 없을 때 사용되는 [View Transition 클래스](#view-transition-class)입니다.
 * `name`**(선택사항)**: 문자열 또는 객체. 공유 엘리먼트 transition에 사용되는 View Transition의 이름입니다. 제공되지 않으면 React는 예상치 못한 애니메이션을 방지하기 위해 각 View Transition에 대해 고유한 이름을 사용합니다.
 
-#### 콜백 {/*events*/}
+### View Transition Event {/*view-transition-event*/}
 
-이 콜백을 사용하면 [animate](https://developer.mozilla.org/en-US/docs/Web/API/Element/animate) API를 사용하여 애니메이션을 명령적으로 조정할 수 있습니다.
+View Transition Events allow you to control the animation with JavaScript using the [Web Animations API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API):
 
-* `onEnter`**(선택사항)**: 함수. React는 "enter" 애니메이션 후에 `onEnter`를 호출합니다.
-* `onExit`**(선택사항)**: 함수. React는 "exit" 애니메이션 후에 `onExit`를 호출합니다.
-* `onShare`**(선택사항)**: 함수. React는 "share" 애니메이션 후에 `onShare`를 호출합니다.
-* `onUpdate`**(선택사항)**: 함수. React는 "update" 애니메이션 후에 `onUpdate`를 호출합니다.
+```js
+<ViewTransition
+  onEnter={instance => {/* ... */}}
+  onExit={instance => {/* ... */}}
+/>
+```
 
-각 콜백은 다음을 인수로 받습니다.
-- `element`: 애니메이션된 DOM 엘리먼트입니다.
-- `types`: 애니메이션에 포함된 [Transition 타입](/reference/react/addTransitionType)입니다.
+#### Props {/*view-transition-event-props*/}
+
+- **optional** `onEnter`: Called when an "enter" animation is triggered.
+- **optional** `onExit`: Called when an "exit" animation is triggered.
+- **optional** `onShare`: Called when a "share" animation is triggered.
+- **optional** `onUpdate`: Called when an "update" animation is triggered.
+
+
+#### Caveats {/*view-transition-event-caveats*/}
+- Only one event fires per `<ViewTransition>` per Transition. `onShare` takes precedence over `onEnter` and `onExit`.
+- Each event should return a **cleanup function**. The cleanup function is called when the View Transition finishes, allowing you to cancel or cleanup any animations.
+
+#### Arguments {/*view-transition-event-arguments*/}
+
+Each event receives two arguments:
+
+- `instance`: A View Transition instance that provides access to the view transition [pseudo-elements](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using#the_view_transition_process)
+  - `old`: The `::view-transition-old` pseudo-element.
+  - `new`: The `::view-transition-new` pseudo-element.
+  - `name`: The `view-transition-name` string for this boundary.
+  - `group`: The `::view-transition-group` pseudo-element.
+  - `imagePair`: The `::view-transition-image-pair` pseudo-element.
+- `types`: An `Array<string>` of [Transition Types](/reference/react/addTransitionType) included in the animation. Empty array if no types were specified.
+
+For example, you can define a `onEnter` event that drives the animation using JavaScript:
+
+```js
+<ViewTransition
+  onEnter={(instance, types) => {
+    const anim = instance.new.animate([{opacity: 0}, {opacity: 1}], {
+      duration: 500,
+    });
+    return () => anim.cancel();
+  }}>
+  <div>...</div>
+</ViewTransition>
+```
+
+See [Animating with JavaScript](#animating-with-javascript) for more examples.
 
 ### View Transition 클래스 {/*view-transition-class*/}
 
@@ -325,8 +362,8 @@ button:hover {
 ```json package.json hidden
 {
   "dependencies": {
-    "react": "canary",
-    "react-dom": "canary",
+    "react": "19.3.0-canary-f1f7ed2a-20260904",
+    "react-dom": "19.3.0-canary-f1f7ed2a-20260904",
     "react-scripts": "latest"
   }
 }
@@ -566,8 +603,8 @@ button:hover {
 ```json package.json hidden
 {
   "dependencies": {
-    "react": "canary",
-    "react-dom": "canary",
+    "react": "19.3.0-canary-f1f7ed2a-20260904",
+    "react-dom": "19.3.0-canary-f1f7ed2a-20260904",
     "react-scripts": "latest"
   }
 }
@@ -800,8 +837,8 @@ button:hover {
 ```json package.json hidden
 {
   "dependencies": {
-    "react": "canary",
-    "react-dom": "canary",
+    "react": "19.3.0-canary-f1f7ed2a-20260904",
+    "react-dom": "19.3.0-canary-f1f7ed2a-20260904",
     "react-scripts": "latest"
   }
 }
@@ -1000,8 +1037,8 @@ button:hover {
 ```json package.json hidden
 {
   "dependencies": {
-    "react": "canary",
-    "react-dom": "canary",
+    "react": "19.3.0-canary-f1f7ed2a-20260904",
+    "react-dom": "19.3.0-canary-f1f7ed2a-20260904",
     "react-scripts": "latest"
   }
 }
@@ -1029,9 +1066,9 @@ items.map(item => <div><Component key={item.id} item={item} /></div>)
 
 ### Suspense 콘텐츠에서 애니메이션 적용하기 {/*animating-from-suspense-content*/}
 
-다른 Transition과 마찬가지로 React는 애니메이션을 실행하기 전에 데이터와 새로운 CSS(`<link rel="stylesheet" precedence="...">`)를 기다립니다. 이에 더해 ViewTransition은 새로운 폰트가 나중에 깜빡이는 것을 방지하기 위해 애니메이션을 시작하기 전에 새로운 폰트가 로드될 때까지 최대 500ms까지 기다립니다. 같은 이유로 ViewTransition으로 래핑된 이미지는 이미지가 로드될 때까지 기다립니다.
+다른 Transition과 마찬가지로 React는 애니메이션을 실행하기 전에 데이터와 새로운 CSS(`<link rel="stylesheet" precedence="...">`)를 기다립니다. `<ViewTransition>`은 또한 애니메이션이 시작된 후 나중에 깜빡이며 나타나는 것을 방지하기 위해 새로운 폰트와 보이는 이미지가 로드될 때까지 최대 500ms까지 기다립니다. Suspense 페이지에서 [폰트 기다리기](/reference/react/Suspense#waiting-for-a-font-to-load)와 [이미지 기다리기](/reference/react/Suspense#waiting-for-an-image-to-load) 예시를 확인해 보세요.
 
-새로운 Suspense 경계 인스턴스 내부에 있으면 폴백이 먼저 표시됩니다. Suspense 경계가 완전히 로드된 후 `<ViewTransition>`이 콘텐츠로 전환되는 애니메이션을 실행합니다.
+콘텐츠가 새로운 Suspense 경계 내부에 있으면 React는 먼저 폴백을 표시합니다. Suspense 경계가 로드를 완료한 후 `<ViewTransition>`이 콘텐츠가 나타나는 애니메이션을 실행합니다.
 
 현재 이 동작은 클라이언트 측 Transition에서만 발생합니다. 향후에는 초기 로드 중에 서버의 콘텐츠가 일시 중단될 때 스트리밍 SSR에 대한 Suspense 경계도 애니메이션할 예정입니다.
 
@@ -1092,7 +1129,7 @@ export function VideoPlaceholder() {
 ```
 
 ```js
-import {ViewTransition, useState, startTransition, Suspense} from 'react';
+import { ViewTransition, Suspense, useState } from 'react';
 import {Video, VideoPlaceholder} from './Video';
 import {useLazyVideoData} from './data';
 
@@ -1105,12 +1142,7 @@ export default function Component() {
   const [showItem, setShowItem] = useState(false);
   return (
     <>
-      <button
-        onClick={() => {
-          startTransition(() => {
-            setShowItem((prev) => !prev);
-          });
-        }}>
+      <button onClick={() => setShowItem((prev) => !prev)}>
         {showItem ? '➖' : '➕'}
       </button>
       {showItem ? (
@@ -1263,8 +1295,8 @@ button:hover {
 ```json package.json hidden
 {
   "dependencies": {
-    "react": "canary",
-    "react-dom": "canary",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
     "react-scripts": "latest"
   }
 }
@@ -1493,8 +1525,8 @@ button:hover {
 ```json package.json hidden
 {
   "dependencies": {
-    "react": "canary",
-    "react-dom": "canary",
+    "react": "19.3.0-canary-f1f7ed2a-20260904",
+    "react-dom": "19.3.0-canary-f1f7ed2a-20260904",
     "react-scripts": "latest"
   }
 }
@@ -1739,8 +1771,8 @@ button:hover {
 ```json package.json hidden
 {
   "dependencies": {
-    "react": "canary",
-    "react-dom": "canary",
+    "react": "19.3.0-canary-f1f7ed2a-20260904",
+    "react-dom": "19.3.0-canary-f1f7ed2a-20260904",
     "react-scripts": "latest"
   }
 }
@@ -2065,8 +2097,8 @@ button:hover {
 ```json package.json hidden
 {
   "dependencies": {
-    "react": "canary",
-    "react-dom": "canary",
+    "react": "19.3.0-canary-f1f7ed2a-20260904",
+    "react-dom": "19.3.0-canary-f1f7ed2a-20260904",
     "react-scripts": "latest"
   }
 }
